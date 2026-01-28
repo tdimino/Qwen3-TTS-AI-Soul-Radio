@@ -1,0 +1,70 @@
+#!/bin/bash
+# Qwen3-TTS CLI wrapper
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON="$SCRIPT_DIR/.venv/bin/python"
+
+case "${1:-help}" in
+    demo)
+        shift
+        MODEL="${1:-Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice}"
+        PORT="${2:-8000}"
+        "$SCRIPT_DIR/.venv/bin/qwen-tts-demo" "$MODEL" --port "$PORT"
+        ;;
+    generate)
+        shift
+        "$PYTHON" "$SCRIPT_DIR/generate.py" "$@"
+        ;;
+    clone)
+        shift
+        "$PYTHON" "$SCRIPT_DIR/clone.py" "$@"
+        ;;
+    design)
+        shift
+        "$PYTHON" "$SCRIPT_DIR/design.py" "$@"
+        ;;
+    serve)
+        shift
+        # Parse options
+        PORT=8000
+        MOCK=""
+        while [[ $# -gt 0 ]]; do
+            case "$1" in
+                --port|-p) PORT="$2"; shift 2 ;;
+                --mock) MOCK="TTS_MOCK=true"; shift ;;
+                *) shift ;;
+            esac
+        done
+        echo "Starting TTS server on port $PORT..."
+        env $MOCK "$SCRIPT_DIR/.venv/bin/uvicorn" server.main:app --host 0.0.0.0 --port "$PORT"
+        ;;
+    python)
+        shift
+        "$PYTHON" "$@"
+        ;;
+    help|--help|-h)
+        echo "Qwen3-TTS CLI"
+        echo ""
+        echo "Usage: qwen-tts <command> [args]"
+        echo ""
+        echo "Commands:"
+        echo "  demo [model] [port]       Launch web UI (default: 1.7B-CustomVoice, port 8000)"
+        echo "  generate <text> [opts]    Generate speech with preset voices"
+        echo "  clone <text> <ref.wav>    Clone voice from reference audio"
+        echo "  design <text> <desc>      Design voice from description"
+        echo "  serve [--port N] [--mock] Start FastAPI server for Daimonic Radio"
+        echo "  python <script.py>        Run Python in qwen-tts environment"
+        echo ""
+        echo "Examples:"
+        echo "  qwen-tts demo"
+        echo "  qwen-tts generate 'Hello world' --speaker Ryan"
+        echo "  qwen-tts clone 'New text' reference.wav"
+        echo "  qwen-tts design 'Hello' 'Warm British female voice'"
+        echo "  qwen-tts serve --port 8000"
+        echo "  qwen-tts serve --mock       # Test mode without loading model"
+        ;;
+    *)
+        echo "Unknown command: $1 (run 'qwen-tts help')"
+        exit 1
+        ;;
+esac

@@ -1,0 +1,13 @@
+# FastAPI TTS Server dependencies
+# These are already installed via the main qwen-tts install.sh
+# This file is for documentation purposes
+
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+pydantic>=2.0.0
+numpy>=1.24.0
+
+# PyTorch requirement for Apple Silicon optimization:
+# - torch>=2.1.0 required for MPS + SDPA (Scaled Dot-Product Attention)
+# - torch>=2.1.0 required for bfloat16 on MPS (M4+ recommended)
+# Already satisfied via qwen-tts installation
